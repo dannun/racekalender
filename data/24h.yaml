@@ -1,0 +1,38 @@
+# 24-uursraces – de grote klassiekers als eigen serie in de Racekalender.
+# Zelfde opbouw als data/iracing.yaml. Tijden in UTC/GMT (Z).
+# Per race kun je een eigen zender opgeven (sleutels uit config.yaml → zenders).
+# Zet een tijd op "bevestigd" in de notitie zodra de organisatie hem officieel maakt.
+events:
+  - naam: Rolex 24 At Daytona
+    van: 2027-01-28
+    tot: 2027-01-31
+    circuit: Daytona International Speedway
+    klassen: GTP · LMP2 · GTD Pro · GTD
+    periode: Raceweekend
+    duur: 24h
+    sessies:
+      - { naam: "Race (24 uur)", tijd: 2027-01-30T18:40Z }
+    zender: ziggo
+    zender_be: be_imsa
+    notitie: "Start verwacht om 13:40 ET (19:40 NL), zoals elk jaar – nog niet officieel bevestigd. Roar Before the Rolex 24: 22–24 januari."
+
+  - naam: 24 Hours of Le Mans
+    van: 2027-06-09
+    tot: 2027-06-13
+    circuit: Circuit de la Sarthe
+    klassen: Hypercar · LMP2 · LMGT3
+    periode: Raceweek
+    duur: 24h
+    sessies:
+      - { naam: "Race (24 uur)", tijd: 2027-06-12T14:00Z }
+    zender: eurosport
+    zender_be: be_wec
+    notitie: "Start verwacht om 16:00 (zoals gebruikelijk) – officiële starttijd volgt. Testdag 6 juni."
+
+  # Meer toevoegen? Bijvoorbeeld de 24 Hours of Spa of de 24h Nürburgring (die laatste staat ook al als eigen serie):
+  # - naam: CrowdStrike 24 Hours of Spa
+  #   van: 2027-..-..
+  #   tot: 2027-..-..
+  #   sessies:
+  #     - { naam: "Race (24 uur)", tijd: 2027-..-..T14:30Z }
+  #   zender: youtube_gt
