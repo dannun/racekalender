@@ -206,6 +206,13 @@ series:
     zender_be: be_wrc
     bronnen:
       - { type: mst, pagina: wrc }
+  h24:
+    naam: 24-uursraces
+    kleur: "#c9a227"
+    zender: onbekend         # per race ingesteld in data/24h.yaml
+    zender_be: onbekend
+    bronnen:
+      - { type: lijst, bestand: data/24h.yaml }
   iracing:
     naam: iRacing Special Events
     kleur: "#0a3d8f"
@@ -214,13 +221,6 @@ series:
     bronnen:
       # datums automatisch van iracing.com, aangevuld met klassen/tijden uit data/iracing.yaml
       - { type: iracing, url: "https://www.iracing.com/specialevents/", bestand: data/iracing.yaml }
-  h24:
-    naam: 24-uursraces
-    kleur: "#c9a227"
-    zender: onbekend         # per race ingesteld in data/24h.yaml
-    zender_be: onbekend
-    bronnen:
-      - { type: lijst, bestand: data/24h.yaml }
 
 # ─────────────────────────────────────────────────────────────
 #  Discord (discord_post.py) – webhook-URL staat NIET hier maar in het
