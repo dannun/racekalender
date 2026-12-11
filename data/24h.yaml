@@ -29,10 +29,17 @@ events:
     zender_be: be_wec
     notitie: "Start verwacht om 16:00 (zoals gebruikelijk) – officiële starttijd volgt. Testdag 6 juni."
 
-  # Meer toevoegen? Bijvoorbeeld de 24 Hours of Spa of de 24h Nürburgring (die laatste staat ook al als eigen serie):
-  # - naam: CrowdStrike 24 Hours of Spa
-  #   van: 2027-..-..
-  #   tot: 2027-..-..
-  #   sessies:
-  #     - { naam: "Race (24 uur)", tijd: 2027-..-..T14:30Z }
-  #   zender: youtube_gt
+  - naam: CrowdStrike 24 Hours of Spa
+    van: 2027-06-23
+    tot: 2027-06-27
+    circuit: Circuit de Spa-Francorchamps
+    klassen: GT3 · Pro · Gold · Silver · Bronze · Pro-Am
+    periode: Raceweek
+    duur: 24h
+    sessies:
+      - { naam: "Race (24 uur)", tijd: 2027-06-26T14:30Z }
+    zender: youtube_gt
+    zender_be: be_spa24
+    notitie: "Start verwacht om 16:30 op zaterdag (zoals elk jaar) – officiële tijd volgt met de timetable van SRO."
+
+  # Meer toevoegen? Zelfde opbouw: naam, van, tot, sessies met tijd in UTC (Z), en eventueel zender / zender_be.
