@@ -58,6 +58,7 @@ Items uit een abonnement kun je niet in je agenda aanpassen. Wijzigingen doe je 
 | ELMS | weekend | YouTube | YouTube | motorsport-total |
 | 24h Nürburgring | weekend | Viaplay | 24h-stream | motorsport-total |
 | iRacing Special Events | datums + tijden | iRacing | iRacing | iracing.com + `data/iracing.yaml` |
+| 24-uursraces (Daytona, Le Mans) | ✔ (race) | per race | per race | `data/24h.yaml` |
 
 F1 Academy, Moto2 en Moto3 staan standaard uit (`aan: false` in `config.yaml`).
 
@@ -80,6 +81,9 @@ Bijna alles regel je in **`config.yaml`**. Na een commit bouwt GitHub de kalende
 | Titel van agenda-items | `titel_formaat:` |
 | Discord | blok `discord:`, met `land: nl` of `be` |
 | Serie toevoegen | nieuw blok onder `series:` met een `mst`- of `ics`-bron (zie het commentaar in het bestand) |
+
+### 24-uursraces
+De Rolex 24 At Daytona en de 24 Hours of Le Mans staan als eigen serie **24-uursraces** in **`data/24h.yaml`**, met de racestart, het raceweekend en een eigen zender per race (`zender:` / `zender_be:`). Le Mans staat daarnaast ook bij WEC en Daytona bij IMSA, met alle trainingen en kwalificaties. Een nieuwe race voeg je toe op dezelfde manier als bij iRacing (zie hieronder). Zet de starttijd bij zodra de organisatie hem officieel maakt.
 
 ### iRacing Special Events
 De datums worden automatisch gelezen van [iracing.com/specialevents](https://www.iracing.com/specialevents/). Klassen, circuit en tijden komen uit **`data/iracing.yaml`**. Officiële tijden staan in het *This Week*-artikel van iRacing en in de event-thread op het forum, meestal pas in de week van het event. Per event kun je invullen:
@@ -137,6 +141,7 @@ Zonder secrets slaan de scripts zichzelf over. Instellingen staan onder `discord
 build.py                        haalt de bronnen op en maakt de agenda's + races.json
 config.yaml                     series, zenders (NL/BE), meldingen, Discord
 data/iracing.yaml               iRacing-details: klassen, tijden, notities
+data/24h.yaml                   24-uursraces: Daytona, Le Mans (racestart + eigen zender)
 web/                            de web-app (index.html, iconen, manifest)
 cloudflare/worker.js            persoonlijke agenda (Mijn agenda)
 discord_post.py                 Discord-berichten via webhook

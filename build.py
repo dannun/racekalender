@@ -78,6 +78,8 @@ class Session:
     bron: str = ""
     klassen: str = ""   # bijv. "GT3 · GT4" (iRacing)
     notitie: str = ""
+    zender: str = ""    # zender-sleutel voor dit item (NL), wint van die van de serie
+    zender_be: str = "" # idem voor België
 
     @property
     def jaar(self) -> int:
@@ -426,7 +428,8 @@ def src_iracing(f: Fetcher, serie: str, src: dict, years: list[int]) -> list[Ses
         if van.year not in years:
             continue
         extra = dict(locatie=str(e.get("circuit", "")), klassen=str(e.get("klassen", "")),
-                     notitie=str(e.get("notitie", "")), bron="iracing")
+                     notitie=str(e.get("notitie", "")), bron=src.get("type", "lijst"),
+                     zender=str(e.get("zender", "")), zender_be=str(e.get("zender_be", "")))
         slots = e.get("slots") or e.get("tijden") or []
         dur = parse_dur(e.get("duur"), 120)
         for i, t in enumerate(slots, 1):
@@ -466,7 +469,7 @@ def collect(cfg: dict, f: Fetcher, years: list[int]) -> tuple[list[Session], dic
                 items = src_sportstimes(f, key, src, years)
             elif t == "motorcal":
                 items = src_motorcal(f, key, src, years)
-            elif t == "iracing":
+            elif t in ("iracing", "lijst"):
                 items = src_iracing(f, key, src, years)
             elif t in ("mst", "ics"):
                 items = src_ics(f, key, src, years, tz)
@@ -505,9 +508,10 @@ def fold(line: str) -> str:
     return "\r\n ".join(parts)
 
 
-def zender_van(cfg: dict, serie: dict, land: str = "nl") -> dict:
-    """Zender voor Nederland ('zender') of België ('zender_be') uit config.yaml."""
-    key = serie.get("zender_be", "onbekend") if land == "be" else serie.get("zender", "onbekend")
+def zender_van(cfg: dict, serie: dict, land: str = "nl", sessie: "Session | None" = None) -> dict:
+    """Zender voor Nederland ('zender') of België ('zender_be'): eerst die van het item zelf, anders die van de serie."""
+    eigen = (sessie.zender_be if land == "be" else sessie.zender) if sessie else ""
+    key = eigen or (serie.get("zender_be", "onbekend") if land == "be" else serie.get("zender", "onbekend"))
     return cfg["zenders"].get(key, cfg["zenders"]["onbekend"])
 
 
@@ -519,7 +523,7 @@ def write_ics(path: Path, name: str, sessions: list[Session], cfg: dict, stamp: 
          "REFRESH-INTERVAL;VALUE=DURATION:PT6H", "X-PUBLISHED-TTL:PT6H"]
     for s in sessions:
         serie = cfg["series"][s.serie]
-        zender = zender_van(cfg, serie, land)
+        zender = zender_van(cfg, serie, land, s)
         sessie = s.sessie + (" (tijd volgt)" if s.tbc and not s.hele_dag else "")
         title = fmt.format(serie=serie["naam"], sessie=sessie, evenement=s.evenement, zender=zender["kort"])
         desc = f"📺 {zender['info']}"
@@ -600,6 +604,9 @@ def main() -> int:
                    for k in active},
         "sessies": [{k: v for k, v in asdict(s).items() if v not in (None, "", False) or k in ("hele_dag",)}
                     for s in sessions],
+        # zenders die items zelf noemen (zender / zender_be per item)
+        "zenders": {k: cfg["zenders"][k] for k in sorted({x for s in sessions for x in (s.zender, s.zender_be) if x})
+                    if k in cfg["zenders"]},
         "bronnen": report,
     }
     js = json.dumps(data, ensure_ascii=False, separators=(",", ":"))

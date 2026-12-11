@@ -160,6 +160,7 @@ series:
     zender_be: be_imsa
     bronnen:
       - { type: motorcal, sleutel: imsa }
+      - { type: mst, pagina: imsa }        # reserve: raceweekenden zolang motorcal het seizoen nog niet heeft
   gtwc:
     naam: GTWC
     kleur: "#d9a400"
@@ -212,6 +213,13 @@ series:
     bronnen:
       # datums automatisch van iracing.com, aangevuld met klassen/tijden uit data/iracing.yaml
       - { type: iracing, url: "https://www.iracing.com/specialevents/", bestand: data/iracing.yaml }
+  h24:
+    naam: 24-uursraces
+    kleur: "#c9a227"
+    zender: onbekend         # per race ingesteld in data/24h.yaml
+    zender_be: onbekend
+    bronnen:
+      - { type: lijst, bestand: data/24h.yaml }
 
 # ─────────────────────────────────────────────────────────────
 #  Discord (discord_post.py) – webhook-URL staat NIET hier maar in het

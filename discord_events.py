@@ -74,8 +74,12 @@ def gewenst(data: dict, cfg: dict, nu: datetime) -> dict[str, dict]:
         if not (nu + timedelta(minutes=10) < start <= tot):
             continue
         se = dict(data["series"][s["serie"]])
-        if str((cfg.get("discord") or {}).get("land", "nl")).lower() == "be" and se.get("zender_be"):
+        be = str((cfg.get("discord") or {}).get("land", "nl")).lower() == "be"
+        if be and se.get("zender_be"):
             se["zender"] = se["zender_be"]
+        eigen = s.get("zender_be") if be else s.get("zender")
+        if eigen and eigen in (data.get("zenders") or {}):
+            se["zender"] = data["zenders"][eigen]
         desc = f"📺 {se['zender']['info']}"
         if s.get("klassen"):
             desc += f"\n🏎️ {s['klassen']}"
