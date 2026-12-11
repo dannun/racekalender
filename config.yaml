@@ -50,6 +50,7 @@ zenders:
   be_imsa:         { kort: IMSA.tv, info: "IMSA-livestream via imsa.tv / YouTube – geen vaste Belgische tv-zender bekend" }
   be_dtm:          { kort: DTM-stream, info: "DTM-livestream via dtm.com / YouTube – geen vaste Belgische tv-zender bekend" }
   be_n24:          { kort: 24h-stream, info: "Gratis livestream van de 24h Nürburgring via YouTube – geen vaste Belgische tv-zender bekend" }
+  be_spa24:        { kort: Sporza / GT World, info: "Integraal live via Sporza (livestream) of gratis op het GT World YouTube-kanaal" }
   onbekend:    { kort: "zender ?",     info: "Zender onbekend – vul aan in config.yaml" }
 
 # ─────────────────────────────────────────────────────────────
