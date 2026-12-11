@@ -202,7 +202,12 @@
     set(k, v) { try { localStorage.setItem("rk." + k, JSON.stringify(v)); } catch {} }
   };
   let land = store.get("land", /-BE$/i.test(navigator.language || "") ? "be" : "nl");
-  const zd = se => (land === "be" && se.zender_be) ? se.zender_be : (se.zender || { kort: "", info: "" });
+  // zender: eerst die van het item zelf (bijv. per 24-uursrace), anders die van de serie
+  const zd = (se, s) => {
+    const eigen = s && (land === "be" ? s.zender_be : s.zender);
+    if (eigen && DATA.zenders && DATA.zenders[eigen]) return DATA.zenders[eigen];
+    return (land === "be" && se.zender_be) ? se.zender_be : (se.zender || { kort: "", info: "" });
+  };
   function zetLand() { const b = document.getElementById("btnLand"); if (b) { b.textContent = land === "be" ? "BE" : "NL"; b.classList.toggle("be", land === "be"); } }
   let DATA, hidden = new Set(store.get("hidden", [])), filter = store.get("filter", "alles"), showPast = false;
 
@@ -260,8 +265,8 @@
           ${live ? '<span class="live">LIVE</span>' : ""}</div>
         <div class="l2">${esc(s.evenement)}${s.locatie && s.locatie !== s.evenement ? " · " + esc(s.locatie) : ""}</div>
         ${s.klassen ? `<div class="cls">🏎️ ${esc(s.klassen)}</div>` : ""}
-        <div class="tv">📺 ${esc(zd(se).kort)}</div>
-        <div class="info">${esc(zd(se).info)}${s.ronde ? " · Ronde " + s.ronde : ""}${s.notitie ? "<br>ℹ️ " + esc(s.notitie) : ""}</div>
+        <div class="tv">📺 ${esc(zd(se, s).kort)}</div>
+        <div class="info">${esc(zd(se, s).info)}${s.ronde ? " · Ronde " + s.ronde : ""}${s.notitie ? "<br>ℹ️ " + esc(s.notitie) : ""}</div>
       </div></div>`;
   }
 
@@ -276,7 +281,7 @@
       const se = DATA.series[nextRace.serie];
       html += `<div class="next"><small>Volgende race</small>
         <b>${esc(se.naam)} · ${esc(nextRace.sessie)} – ${esc(nextRace.evenement)}</b>
-        <span class="cd">over ${countdown(nextRace.st - now)}</span> · ${relDay(nextRace.st).toLowerCase()} ${fTime.format(nextRace.st)} · 📺 ${esc(zd(se).kort)}</div>`;
+        <span class="cd">over ${countdown(nextRace.st - now)}</span> · ${relDay(nextRace.st).toLowerCase()} ${fTime.format(nextRace.st)} · 📺 ${esc(zd(se, nextRace).kort)}</div>`;
     }
     if (!list.length) html += `<div class="empty">Geen sessies voor deze selectie.</div>`;
     let cur = null, buf = "", count = 0, truncated = false;
