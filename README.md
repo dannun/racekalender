@@ -83,7 +83,7 @@ Bijna alles regel je in **`config.yaml`**. Na een commit bouwt GitHub de kalende
 | Serie toevoegen | nieuw blok onder `series:` met een `mst`- of `ics`-bron (zie het commentaar in het bestand) |
 
 ### 24-uursraces
-De Rolex 24 At Daytona en de 24 Hours of Le Mans staan als eigen serie **24-uursraces** in **`data/24h.yaml`**, met de racestart, het raceweekend en een eigen zender per race (`zender:` / `zender_be:`). Le Mans staat daarnaast ook bij WEC en Daytona bij IMSA, met alle trainingen en kwalificaties. Een nieuwe race voeg je toe op dezelfde manier als bij iRacing (zie hieronder). Zet de starttijd bij zodra de organisatie hem officieel maakt.
+De Rolex 24 At Daytona en de 24 Hours of Le Mans staan als eigen serie **24-uursraces** in **`data/24h.yaml`**, met de racestart, het raceweekend en een eigen zender per race (`zender:` / `zender_be:`). Le Mans staat daarnaast ook bij WEC en Daytona bij IMSA, met alle trainingen en kwalificaties. In de web-app wordt zo'n dubbele race één regel met twee labels, met de starttijd uit `data/24h.yaml`. Staat een van de twee series uit, dan blijft de race onder de andere staan. In de agenda's en Discord blijven het twee items. Een nieuwe race voeg je toe op dezelfde manier als bij iRacing (zie hieronder). Zet de starttijd bij zodra de organisatie hem officieel maakt.
 
 ### iRacing Special Events
 De datums worden automatisch gelezen van [iracing.com/specialevents](https://www.iracing.com/specialevents/). Klassen, circuit en tijden komen uit **`data/iracing.yaml`**. Officiële tijden staan in het *This Week*-artikel van iRacing en in de event-thread op het forum, meestal pas in de week van het event. Per event kun je invullen:
@@ -101,6 +101,20 @@ De datums worden automatisch gelezen van [iracing.com/specialevents](https://www
 ```
 
 Vul de 2027-kalender aan zodra iRacing die publiceert.
+
+### Duitse namen
+Motorsport-total levert Duitse namen. Landen staan in `build.py` in `LANDEN_NL`, plaatsen en gebieden in `PLAATSEN_NL`. Zet nieuwe vertalingen in `PLAATSEN_NL`: dan houden bestaande agenda-items hun ID en krijgen abonnees geen dubbele of nieuwe items.
+
+---
+
+## In een andere site (iframe)
+
+Staat de web-app in een iframe, dan toont hij eerst 14 dagen en laadt *Meer laden* er steeds 14 bij. Zijn er in die 14 dagen geen sessies, dan loopt de lijst door tot de eerstvolgende. De app geeft zijn hoogte door, zodat de iframe kan meegroeien:
+
+- Van de kalender naar de pagina, bij elke wijziging: `{ type: "racekalender:hoogte", hoogte: <pixels> }`
+- Van de pagina naar de kalender, om de hoogte op te vragen: `{ type: "racekalender:vraag" }`
+
+Controleer in de pagina dat `event.origin` gelijk is aan `https://dannun.github.io`. Doet de pagina niets met de berichten, dan scrolt de kalender gewoon binnen de iframe.
 
 ---
 

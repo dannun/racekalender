@@ -80,6 +80,7 @@ class Session:
     notitie: str = ""
     zender: str = ""    # zender-sleutel voor dit item (NL), wint van die van de serie
     zender_be: str = "" # idem voor België
+    uid_naam: str = ""  # naam waarmee de UID wordt berekend, als die afwijkt van evenement (niet in races.json)
 
     @property
     def jaar(self) -> int:
@@ -87,7 +88,7 @@ class Session:
 
     @property
     def uid(self) -> str:
-        h = hashlib.sha1(f"{self.serie}|{self.evenement}|{self.sessie}|{self.start[:10]}".encode()).hexdigest()[:16]
+        h = hashlib.sha1(f"{self.serie}|{self.uid_naam or self.evenement}|{self.sessie}|{self.start[:10]}".encode()).hexdigest()[:16]
         return f"{h}@racekalender"
 
 
@@ -270,6 +271,35 @@ LANDEN_NL = {
 }
 
 
+# Plaatsen, gebieden en losse woorden. Nieuwe vertalingen horen hier en niet in LANDEN_NL: de UID van een
+# agenda-item hangt af van de naam ná nl_land(), dus een wijziging daar geeft abonnees nieuwe items.
+PLAATSEN_NL = {
+    "Dschidda": "Djedda", "Sachir": "Sakhir", "Schanghai": "Shanghai", "Riad": "Riyad",
+    "Dschakarta": "Jakarta", "Peking": "Beijing", "Kapstadt": "Kaapstad", "Kairo": "Caïro",
+    "Mailand": "Milaan", "Rom": "Rome", "Turin": "Turijn", "Neapel": "Napels", "Venedig": "Venetië",
+    "Florenz": "Florence", "Sardinien": "Sardinië", "Sizilien": "Sicilië", "Korsika": "Corsica",
+    "Katalonien": "Catalonië", "Andalusien": "Andalusië", "Aragonien": "Aragón",
+    "Kanarische Inseln": "Canarische Eilanden", "Kanaren": "Canarische Eilanden", "Nizza": "Nice",
+    "Straßburg": "Straatsburg", "Brüssel": "Brussel", "Lüttich": "Luik", "Genf": "Genève", "Wien": "Wenen",
+    "Prag": "Praag", "Brünn": "Brno", "Kattowitz": "Katowice",
+    "Athen": "Athene", "Akropolis": "Acropolis", "Moskau": "Moskou", "Bukarest": "Boekarest",
+    "Köln": "Keulen", "Zentraleuropa": "Centraal-Europa", "Mitteleuropa": "Centraal-Europa",
+    "Kalifornien": "Californië", "Dänemark": "Denemarken", "Norwegen": "Noorwegen", "Slowakei": "Slowakije",
+    "Slowenien": "Slovenië", "Bulgarien": "Bulgarije", "Zypern": "Cyprus", "Irland": "Ierland",
+    "Nordirland": "Noord-Ierland", "Schottland": "Schotland", "Russland": "Rusland", "Südkorea": "Zuid-Korea",
+    "Saudi Arabien": "Saoedi-Arabië", "Kasachstan": "Kazachstan", "Philippinen": "Filipijnen",
+    "Kolumbien": "Colombia", "Bolivien": "Bolivia", "Ägypten": "Egypte", "Jordanien": "Jordanië",
+    # losse Duitse woorden die in de namen voorkomen
+    "Kanaren-Rallye": "Rally Canarische Eilanden", "Rallye": "Rally", "Prolog": "Proloog",
+    "Lausitzring-Sprintstrecke": "Lausitzring (sprintcircuit)", "Nürburgring-Sprintstrecke": "Nürburgring (sprintcircuit)",
+}
+PLAATS_RE = re.compile(r"\b(" + "|".join(map(re.escape, sorted(PLAATSEN_NL, key=len, reverse=True))) + r")\b")
+
+
+def nl_plaats(t: str) -> str:
+    return PLAATS_RE.sub(lambda m: PLAATSEN_NL[m.group(1)], t)
+
+
 def nl_land(t: str) -> str:
     for de, nl in LANDEN_NL.items():
         t = re.sub(rf"\b{re.escape(de)}\b", nl, t)
@@ -319,13 +349,14 @@ def src_ics(f: Fetcher, serie: str, src: dict, years: list[int], tz: ZoneInfo) -
         if "DTSTART" not in ev:
             continue
         # "Formel 2: Bahrain / Sakhir"  ->  "Bahrein / Sakhir"
-        name = nl_land(summ.split(":", 1)[1].strip() if ":" in summ else summ)
+        uid_naam = nl_land(summ.split(":", 1)[1].strip() if ":" in summ else summ)
+        name = nl_plaats(uid_naam)
         loc = ev.get("LOCATION", "")
         if ":" in loc:                                  # "Superbike-WM: Australien / Phillip Island, Phillip Island"
             loc = loc.split(":", 1)[1].split(",")[-1].strip()
-        if loc and loc.lower() in name.lower():       # plaats staat al in de naam
+        if loc and loc.lower() in uid_naam.lower():       # plaats staat al in de naam
             loc = ""
-        ev["LOCATION"] = nl_land(loc)
+        ev["LOCATION"] = nl_plaats(nl_land(loc))
         s, allday = ev["DTSTART"]
         e = ev.get("DTEND", (None, allday))[0]
         if isinstance(s, datetime):
@@ -342,13 +373,13 @@ def src_ics(f: Fetcher, serie: str, src: dict, years: list[int], tz: ZoneInfo) -
             if sd.year not in years:
                 continue
             out.append(Session(serie, name, "Raceweekend", "weekend", sd.isoformat(), ed.isoformat(),
-                               True, ev.get("LOCATION", ""), None, True, "motorsport-total"))
+                               True, ev.get("LOCATION", ""), None, True, "motorsport-total", uid_naam=uid_naam))
         else:
             if s.year not in years:
                 continue
             e = e if isinstance(e, datetime) else s + timedelta(hours=1)
             out.append(Session(serie, name, "Sessie", "training", iso_utc(s), iso_utc(e), False,
-                               ev.get("LOCATION", ""), None, False, "ics"))
+                               ev.get("LOCATION", ""), None, False, "ics", uid_naam=uid_naam))
     return out
 
 
@@ -602,7 +633,7 @@ def main() -> int:
                        "ics": f"ics/{k}.ics" if any(s.serie == k for s in sessions) else None,
                        "ics_be": f"ics/be/{k}.ics" if any(s.serie == k for s in sessions) else None}
                    for k in active},
-        "sessies": [{k: v for k, v in asdict(s).items() if v not in (None, "", False) or k in ("hele_dag",)}
+        "sessies": [{k: v for k, v in asdict(s).items() if k != "uid_naam" and (v not in (None, "", False) or k == "hele_dag")}
                     for s in sessions],
         # zenders die items zelf noemen (zender / zender_be per item)
         "zenders": {k: cfg["zenders"][k] for k in sorted({x for s in sessions for x in (s.zender, s.zender_be) if x})

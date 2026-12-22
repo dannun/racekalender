@@ -167,6 +167,9 @@
   .meer { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 10px; }
   .meer summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   .los { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  /* In een iframe die meegroeit is 'onderaan het scherm' de onderkant van de hele lijst: toon het paneel bovenaan */
+  .embed .sheet { align-items: flex-start; }
+  .embed .sheet .box { padding-bottom: 18px; }
   .los a { display: inline-block; background: var(--accent); color: #0A0A0A; text-decoration: none; font-weight: 800; padding: 2px 10px; margin-left: 6px; }
 </style>
 </head>
@@ -211,6 +214,12 @@
   function zetLand() { const b = document.getElementById("btnLand"); if (b) { b.textContent = land === "be" ? "BE" : "NL"; b.classList.toggle("be", land === "be"); } }
   let DATA, hidden = new Set(store.get("hidden", [])), filter = store.get("filter", "alles"), showPast = false;
 
+  // In een iframe (bijv. racecommunity.nl): steeds 14 dagen tonen en de hoogte doorgeven aan de pagina eromheen
+  const EMBED = window.parent !== window, STAP = 14;
+  document.documentElement.classList.toggle("embed", EMBED);
+  let dagen = STAP, volgende = null;   // volgende = start van de eerste sessie die nog niet getoond wordt
+  const grens = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + dagen); return d; };
+
   const fmt = (o) => new Intl.DateTimeFormat("nl-NL", { timeZone: TZ, ...o });
   const fTime = fmt({ hour: "2-digit", minute: "2-digit" });
   const fDay = fmt({ weekday: "long", day: "numeric", month: "long" });
@@ -229,6 +238,34 @@
     if (filter === "kwali") return s.categorie !== "training";
     return true;
   }
+  // 24-uursraces die ook bij een kampioenschap staan: één regel met twee labels. Alleen in deze weergave;
+  // races.json en de agenda's houden beide items. Gebeurt na het filteren, dus staat een van de twee
+  // series uit, dan blijft het item van de andere gewoon staan.
+  const KAMPIOENSCHAP = ["wec", "imsa", "gtwc", "n24"];
+  const ALGEMEEN = new Set(["hours", "hour", "stunden", "uur", "the", "race", "circuit", "international", "speedway", "grand", "prix"]);
+  const woorden = s => `${s.evenement} ${s.locatie || ""}`.toLowerCase().split(/[^\p{L}]+/u).filter(w => w.length > 2 && !ALGEMEEN.has(w));
+  function zelfdeRace(h, s) {
+    if (!KAMPIOENSCHAP.includes(s.serie)) return false;
+    const plek = () => { const w = woorden(h); return woorden(s).some(x => w.includes(x)); };
+    if (h.categorie === "weekend") return s.categorie === "weekend" && h.st < s.en && s.st < h.en && plek();
+    if (h.categorie !== "race" || s.categorie !== "race" || h.hele_dag) return false;
+    if (s.hele_dag) return dayKey(s.st) === dayKey(h.st) && plek();        // datum bekend, tijd nog niet
+    return Math.abs(s.st - h.st) <= 3 * 36e5 && s.en - s.st >= 20 * 36e5 && plek();
+  }
+  function voegSamen(lijst) {
+    const uit = [...lijst];
+    for (const h of lijst) {
+      if (h.serie !== "h24") continue;
+      const s = uit.find(x => zelfdeRace(h, x));
+      if (!s) continue;
+      // De tijd uit data/24h.yaml geldt: dat is de start van de race, de andere bron geeft soms het begin van de uitzending
+      uit[uit.indexOf(h)] = { ...h, series: [s.serie, h.serie], ronde: s.ronde };
+      uit.splice(uit.indexOf(s), 1);
+    }
+    return uit;
+  }
+  const seriesVan = s => (s.series || [s.serie]).map(k => DATA.series[k] || { naam: k, kleur: "#666" });
+
   function relDay(d) {
     const k = dayKey(d), now = new Date();
     if (k === dayKey(now)) return "Vandaag";
@@ -260,7 +297,7 @@
     return `<div class="row ${past ? "past" : ""}" data-open>
       ${time}
       <div class="what">
-        <div class="l1"><span class="tag" style="background:${se.kleur}">${esc(se.naam)}</span>
+        <div class="l1">${seriesVan(s).map(x => `<span class="tag" style="background:${x.kleur}">${esc(x.naam)}</span>`).join("")}
           <span class="sess ${isRace ? "race" : ""}">${esc(s.sessie)}${s.tbc && !s.hele_dag ? " (tijd volgt)" : ""}</span>
           ${live ? '<span class="live">LIVE</span>' : ""}</div>
         <div class="l2">${esc(s.evenement)}${s.locatie && s.locatie !== s.evenement ? " · " + esc(s.locatie) : ""}</div>
@@ -273,23 +310,26 @@
   function render() {
     renderChips();
     const now = new Date();
-    const all = DATA.sessies.filter(passes);
+    const all = voegSamen(DATA.sessies.filter(passes));
     const list = all.filter(s => showPast || s.en > now || (s.hele_dag && s.en > now));
     const nextRace = all.find(s => !s.hele_dag && ["race", "sprint"].includes(s.categorie) && s.st > now);
     let html = "";
     if (nextRace) {
       const se = DATA.series[nextRace.serie];
       html += `<div class="next"><small>Volgende race</small>
-        <b>${esc(se.naam)} · ${esc(nextRace.sessie)} – ${esc(nextRace.evenement)}</b>
+        <b>${esc(seriesVan(nextRace).map(x => x.naam).join(" / "))} · ${esc(nextRace.sessie)} – ${esc(nextRace.evenement)}</b>
         <span class="cd">over ${countdown(nextRace.st - now)}</span> · ${relDay(nextRace.st).toLowerCase()} ${fTime.format(nextRace.st)} · 📺 ${esc(zd(se, nextRace).kort)}</div>`;
     }
     if (!list.length) html += `<div class="empty">Geen sessies voor deze selectie.</div>`;
     let cur = null, buf = "", count = 0, truncated = false;
     const flush = () => { if (cur) html += `<div class="day ${cur.today ? "today" : ""}"><span>${cur.label}</span></div><div class="card">${buf}</div>`; };
+    volgende = null;
+    if (EMBED && list.length && list[0].st >= grens()) toonTot(list[0].st);   // komende 14 dagen leeg: ga door tot de eerste sessie
     for (const s of list) {
+      if (EMBED && s.st >= grens()) { truncated = true; volgende = s.st; break; }
       const k = dayKey(s.st);
       if (!cur || cur.k !== k) {
-        if (count >= 45 && !showAll) { truncated = true; break; }
+        if (!EMBED && count >= 45 && !showAll) { truncated = true; break; }
         flush(); buf = ""; count++;
         cur = { k, label: relDay(s.st), today: k === dayKey(now) };
       }
@@ -302,6 +342,28 @@
     $("#main").innerHTML = html;
   }
   let showAll = false;
+  function toonTot(d) { while (grens() <= d) dagen += STAP; }
+
+  // Hoogte doorgeven: { type: "racekalender:hoogte", hoogte: <pixels> }, bij elke wijziging en op verzoek
+  // ({ type: "racekalender:vraag" }). Pas zodra de lijst er staat, anders krimpt de iframe eerst.
+  let laatsteHoogte = 0;
+  function meldHoogte(altijd) {
+    const box = $("#sheet .box"), open = $("#sheet").classList.contains("on");
+    const hoogte = Math.ceil(Math.max(document.body.getBoundingClientRect().height,
+      open ? box.scrollHeight / .85 + 8 : 0));                             // .85 = max-height van het paneel (85vh)
+    if (!altijd && hoogte === laatsteHoogte) return;
+    laatsteHoogte = hoogte;
+    window.parent.postMessage({ type: "racekalender:hoogte", hoogte }, "*");
+  }
+  function startEmbed() {
+    if (!EMBED) return;
+    window.addEventListener("message", e => {
+      if (e.source === window.parent && e.data?.type === "racekalender:vraag") meldHoogte(true);
+    });
+    const ro = new ResizeObserver(() => meldHoogte(false));
+    [document.body, $("#sheet .box"), $("#subs")].forEach(x => ro.observe(x));
+    meldHoogte(true);
+  }
 
   const SITE = "https://dannun.github.io/racekalender/";     // adres van de site, voor als de pagina los geopend wordt
   const WORKER = "https://racekalender.dannun.workers.dev/"; // Cloudflare Worker voor 'Mijn agenda' – leeg = verbergen
@@ -358,7 +420,7 @@
     if (t.matches(".chip")) { const k = t.dataset.k; hidden.has(k) ? hidden.delete(k) : hidden.add(k); store.set("hidden", [...hidden]); render(); }
     else if (t.matches("#seg button")) { filter = t.dataset.f; store.set("filter", filter); render(); }
     else if (t.id === "past") { showPast = !showPast; render(); }
-    else if (t.id === "more") { showAll = true; render(); }
+    else if (t.id === "more") { if (EMBED) { dagen += STAP; if (volgende) toonTot(volgende); } else showAll = true; render(); }
     else if (t.dataset.p) { platform = t.dataset.p; store.set("platform", platform); renderSubs(); }
     else if (t.dataset.mijnserie) {
       const alle = Object.keys(DATA.series);
@@ -378,11 +440,11 @@
   });
   $("#sheet").addEventListener("click", e => { if (e.target.id === "sheet") e.target.classList.remove("on"); });
 
-  function load(d) { zetLand(); DATA = d; DATA.sessies = d.sessies.map(parse); render(); setInterval(render, 60000); }
+  function load(d) { zetLand(); DATA = d; DATA.sessies = d.sessies.map(parse); render(); setInterval(render, 60000); startEmbed(); }
   if (window.__RACEDATA__) load(window.__RACEDATA__);
   else fetch("races.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw 0; return r.json(); })
     .catch(() => fetch(SITE + "races.json", { cache: "no-cache" }).then(r => r.json())).then(load)
-    .catch(() => { $("#main").innerHTML = '<div class="empty">Kon races.json niet laden.</div>'; });
+    .catch(() => { $("#main").innerHTML = '<div class="empty">Kon races.json niet laden.</div>'; startEmbed(); });
 })();
 </script>
 </body>
