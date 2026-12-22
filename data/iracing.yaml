@@ -14,7 +14,7 @@
 #   periode                 naam voor een meerdaags item naast de sessies, bijv. "Kwalificatieraces"
 #   notitie                 komt in de agenda-notitie, bijv. "tijden verwacht, nog niet bevestigd"
 #
-# Vul de 2027-kalender aan zodra iRacing die publiceert (meestal in december).
+# Vul de starttijden (slots / super_session) aan zodra iRacing die publiceert.
 events:
   - naam: SCCA Runoffs
     van: 2026-11-17
@@ -70,5 +70,245 @@ events:
     duur: 4h
     slots: [2026-12-18T22:00Z, 2026-12-19T07:00Z, 2026-12-19T12:00Z, 2026-12-19T16:00Z, 2026-12-20T00:00Z]
     notitie: "Slots zoals in 2024 en 2025 – nog niet bevestigd voor 2026."
+
+  # ── 2027 (officiële Special Events-kalender van iRacing) ──
+  # De namen zijn gelijk aan die op iracing.com, zodat bestaande agenda-items hun ID houden.
+  - naam: iRacing ROAR
+    van: 2027-01-15
+    tot: 2027-01-16
+    circuit: Daytona International Speedway
+    klassen: LMP3 · GT4 · TCR · MX-5
+    notitie: "Starttijden nog niet gepubliceerd."
+
+  - naam: Daytona 24
+    van: 2027-01-22
+    tot: 2027-01-24
+    circuit: Daytona International Speedway
+    klassen: GTP · LMP2 · GT3
+    notitie: "Teamevent. Starttijden nog niet gepubliceerd."
+
+  - naam: Daytona 500
+    van: 2027-02-17
+    tot: 2027-02-22
+    circuit: Daytona International Speedway
+    klassen: NASCAR Cup
+    notitie: "Starttijden nog niet gepubliceerd."
+
+  - naam: Bathurst 12
+    van: 2027-02-26
+    tot: 2027-02-28
+    circuit: Mount Panorama Circuit
+    klassen: GT3
+    notitie: "Teamevent. Starttijden nog niet gepubliceerd."
+
+  - naam: Sebring 12HR
+    van: 2027-03-26
+    tot: 2027-03-28
+    circuit: Sebring International Raceway
+    klassen: GTP · LMP2 · GT3
+    notitie: "Teamevent. Starttijden nog niet gepubliceerd."
+
+  - naam: 1989 Grand Prix of Ohio
+    van: 2027-04-09
+    tot: 2027-04-10
+    circuit: Mid-Ohio Sports Car Course
+    klassen: Nissan GTP · Audi 90
+    notitie: "Teamevent. Starttijden nog niet gepubliceerd."
+
+  - naam: Texas 8 Hour
+    van: 2027-04-30
+    tot: 2027-05-02
+    circuit: Circuit of the Americas
+    klassen: GT3
+    notitie: "Teamevent. Starttijden nog niet gepubliceerd."
+
+  - naam: Nürburgring 24h
+    van: 2027-05-07
+    tot: 2027-05-09
+    circuit: Nürburgring Gesamtstrecke 24h
+    klassen: GT3 · Porsche Cup · GT4 · TCR · MX-5
+    notitie: "Teamevent. Starttijden nog niet gepubliceerd."
+
+  - naam: INDY 500 – Fixed
+    van: 2027-05-11
+    tot: 2027-05-17
+    circuit: Indianapolis Motor Speedway
+    klassen: Dallara IR-18
+    notitie: "Starttijden nog niet gepubliceerd."
+
+  - naam: INDY 500 – Open
+    van: 2027-05-18
+    tot: 2027-05-24
+    circuit: Indianapolis Motor Speedway
+    klassen: Dallara IR-18
+    notitie: "Starttijden nog niet gepubliceerd."
+
+  - naam: World 600
+    van: 2027-05-26
+    tot: 2027-05-31
+    circuit: Charlotte Motor Speedway
+    klassen: NASCAR Cup
+    notitie: "Starttijden nog niet gepubliceerd."
+
+  - naam: 4 Hours at Thruxton
+    van: 2027-06-04
+    tot: 2027-06-06
+    circuit: Thruxton Circuit
+    klassen: TCR
+    notitie: "Starttijden nog niet gepubliceerd."
+
+  - naam: Watkins Glen 6 Hour
+    van: 2027-06-18
+    tot: 2027-06-20
+    circuit: Watkins Glen International
+    klassen: GTP · LMP2 · GT3
+    notitie: "Teamevent. Starttijden nog niet gepubliceerd."
+
+  - naam: Firecracker 400
+    van: 2027-06-29
+    tot: 2027-07-05
+    circuit: Daytona International Speedway 2007
+    klassen: 1987 NASCAR Cup
+    notitie: "Starttijden nog niet gepubliceerd."
+
+  - naam: Spa 24HR
+    van: 2027-07-09
+    tot: 2027-07-11
+    circuit: Circuit de Spa-Francorchamps
+    klassen: GT3
+    notitie: "Teamevent. Starttijden nog niet gepubliceerd."
+
+  - naam: Legends Summer Shootout
+    van: 2027-07-16
+    tot: 2027-07-18
+    circuit: Charlotte Motor Speedway – Legends Oval
+    klassen: Legends Car
+    notitie: "Starttijden nog niet gepubliceerd."
+
+  - naam: Brickyard 400
+    van: 2027-07-21
+    tot: 2027-07-26
+    circuit: Indianapolis Motor Speedway
+    klassen: NASCAR Cup
+    notitie: "Starttijden nog niet gepubliceerd."
+
+  - naam: 6 Hours Of Road America
+    van: 2027-07-30
+    tot: 2027-08-01
+    circuit: Road America
+    klassen: GTP · LMP2 · GT3
+    notitie: "Teamevent. Starttijden nog niet gepubliceerd."
+
+  - naam: Knoxville Nationals
+    van: 2027-08-03
+    tot: 2027-08-08
+    circuit: Knoxville Raceway
+    klassen: 410 Winged Sprint Car
+    notitie: "Met Super Session. Starttijden nog niet gepubliceerd."
+
+  - naam: Hungaroring 1000
+    van: 2027-08-13
+    tot: 2027-08-14
+    circuit: Hungaroring
+    klassen: HPD · GT1 · GT2
+    notitie: "Starttijden nog niet gepubliceerd."
+
+  - naam: Crandon Championship
+    van: 2027-08-17
+    tot: 2027-08-22
+    circuit: Crandon International Raceway
+    klassen: Pro 4 Truck
+    notitie: "Met Super Session. Starttijden nog niet gepubliceerd."
+
+  - naam: Suzuka 1000km
+    van: 2027-08-27
+    tot: 2027-08-29
+    circuit: Suzuka Circuit
+    klassen: GT3
+    notitie: "Teamevent. Starttijden nog niet gepubliceerd."
+
+  - naam: Southern 500
+    van: 2027-09-01
+    tot: 2027-09-06
+    circuit: Darlington Raceway
+    klassen: NASCAR Cup
+    notitie: "Starttijden nog niet gepubliceerd."
+
+  - naam: Motorsports UK Silverstone 24 Hours
+    van: 2027-09-17
+    tot: 2027-09-19
+    circuit: Silverstone
+    klassen: GT3 · GT4
+    notitie: "Teamevent. Starttijden nog niet gepubliceerd."
+
+  - naam: Petit Le Mans
+    van: 2027-10-01
+    tot: 2027-10-03
+    circuit: Michelin Raceway Road Atlanta
+    klassen: GTP · LMP2 · GT3
+    notitie: "Teamevent. Starttijden nog niet gepubliceerd."
+
+  - naam: Bathurst 1000
+    van: 2027-10-15
+    tot: 2027-10-17
+    circuit: Mount Panorama Circuit
+    klassen: Supercars
+    notitie: "Teamevent. Starttijden nog niet gepubliceerd."
+
+  - naam: iRacing FF1600 Festival
+    van: 2027-10-29
+    tot: 2027-10-30
+    circuit: Brands Hatch
+    klassen: FF1600
+    notitie: "Starttijden nog niet gepubliceerd."
+
+  - naam: SFL Mountain Showdown
+    van: 2027-11-05
+    tot: 2027-11-07
+    circuit: Mount Panorama Circuit
+    klassen: Super Formula Light
+    notitie: "Starttijden nog niet gepubliceerd."
+
+  - naam: Homestead Championship
+    van: 2027-11-10
+    tot: 2027-11-15
+    circuit: Homestead Miami Speedway
+    klassen: NASCAR Cup
+    notitie: "Starttijden nog niet gepubliceerd."
+
+  - naam: iRacing Runoffs
+    van: 2027-11-16
+    tot: 2027-11-20
+    circuit: Road Atlanta
+    klassen: 6 klassen
+    notitie: "Met Super Session. Starttijden nog niet gepubliceerd."
+
+  - naam: Creventic 992 Endurance Cup
+    van: 2027-11-26
+    tot: 2027-11-28
+    circuit: Circuit de Spa-Francorchamps
+    klassen: Porsche Cup 992.2
+    notitie: "Starttijden nog niet gepubliceerd."
+
+  - naam: Winter Derby
+    van: 2027-12-01
+    tot: 2027-12-06
+    circuit: Five Flags Speedway
+    klassen: Super Late Model
+    notitie: "Starttijden nog niet gepubliceerd."
+
+  - naam: THE Production Car Challenge
+    van: 2027-12-10
+    tot: 2027-12-11
+    circuit: Virginia International Raceway
+    klassen: PCC Class
+    notitie: "Starttijden nog niet gepubliceerd."
+
+  - naam: Chili Bowl
+    van: 2027-12-14
+    tot: 2027-12-19
+    circuit: Chili Bowl
+    klassen: Dirt Midget
+    notitie: "Met Super Session. Starttijden nog niet gepubliceerd."
 
   # - { naam: Dale Jr Charity Event, van: ?, tot: ? }   # datum nog niet bekend
