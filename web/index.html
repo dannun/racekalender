@@ -167,6 +167,21 @@
   .meer { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 10px; }
   .meer summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   .los { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  /* Seriebalk: vervaging + pijl aan de kant waar nog meer series staan */
+  .balk { position: relative; }
+  .balk .schuif { position: absolute; top: 10px; bottom: 2px; z-index: 1; width: 56px; padding: 0; border: 0; display: none;
+    align-items: center; color: var(--accent); font-size: 30px; font-weight: 800; line-height: 1; }
+  .balk .links { left: 0; justify-content: flex-start; background: linear-gradient(90deg, var(--bg) 45%, transparent); }
+  .balk .rechts { right: 0; justify-content: flex-end; background: linear-gradient(270deg, var(--bg) 45%, transparent); }
+  .balk.kan-links .links, .balk.kan-rechts .rechts { display: flex; }
+  #btnSub { white-space: nowrap; }
+  @media (max-width: 430px) { #btnSub .ico { display: none; } }
+  @media (max-width: 350px) {
+    h1 { font-size: 13px; letter-spacing: 0; min-width: 0; }
+    h1::before { width: 32px; height: 28px; font-size: 13px; margin-right: 6px; }
+    #btnSub { padding: 8px; letter-spacing: 0; }
+    #btnLand { padding: 7px; }
+  }
   /* In een iframe die meegroeit is 'onderaan het scherm' de onderkant van de hele lijst: toon het paneel bovenaan */
   .embed .sheet { align-items: flex-start; }
   .embed .sheet .box { padding-bottom: 18px; }
@@ -178,9 +193,13 @@
   <div class="top">
     <h1>Race<span>kalender</span></h1>
     <button id="btnLand" title="Zenders voor Nederland of België">NL</button>
-    <button id="btnSub">📅 Abonneer</button>
+    <button id="btnSub"><span class="ico">📅 </span>Abonneer</button>
   </div>
-  <div class="chips" id="chips"></div>
+  <div class="balk" id="balk">
+    <button class="schuif links" data-schuif="-1" aria-label="Vorige series">‹</button>
+    <div class="chips" id="chips"></div>
+    <button class="schuif rechts" data-schuif="1" aria-label="Meer series">›</button>
+  </div>
   <div class="seg" id="seg">
     <button data-f="alles">Alles</button>
     <button data-f="kwali">Kwali + races</button>
@@ -281,7 +300,16 @@
     $("#chips").innerHTML = Object.entries(DATA.series).map(([k, s]) =>
       `<button class="chip ${hidden.has(k) ? "off" : ""}" data-k="${k}"><i style="background:${s.kleur}"></i>${esc(s.naam)}</button>`).join("");
     document.querySelectorAll("#seg button").forEach(b => b.classList.toggle("on", b.dataset.f === filter));
+    toonPijlen();
   }
+  function toonPijlen() {
+    const c = $("#chips"), rest = c.scrollWidth - c.clientWidth - c.scrollLeft;
+    $("#balk").classList.toggle("kan-links", c.scrollLeft > 4);
+    $("#balk").classList.toggle("kan-rechts", rest > 4);
+  }
+  $("#chips").addEventListener("scroll", toonPijlen, { passive: true });
+  new ResizeObserver(toonPijlen).observe($("#chips"));
+  document.fonts?.ready.then(toonPijlen);
 
   function rowHtml(s, now) {
     const se = DATA.series[s.serie] || { naam: s.serie, kleur: "#666", zender: { kort: "?", info: "" } };
@@ -418,6 +446,7 @@
     const t = e.target.closest("button, [data-open]");
     if (!t) return;
     if (t.matches(".chip")) { const k = t.dataset.k; hidden.has(k) ? hidden.delete(k) : hidden.add(k); store.set("hidden", [...hidden]); render(); }
+    else if (t.dataset.schuif) { const c = $("#chips"); c.scrollBy({ left: t.dataset.schuif * c.clientWidth * .7, behavior: "smooth" }); }
     else if (t.matches("#seg button")) { filter = t.dataset.f; store.set("filter", filter); render(); }
     else if (t.id === "past") { showPast = !showPast; render(); }
     else if (t.id === "more") { if (EMBED) { dagen += STAP; if (volgende) toonTot(volgende); } else showAll = true; render(); }
