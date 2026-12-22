@@ -12,8 +12,12 @@
 #   super_session           starttijd van de Super Session (UTC/GMT)
 #   sessies                 losse sessies: [{ naam, tijd (UTC), klassen?, duur? }]
 #   periode                 naam voor een meerdaags item naast de sessies, bijv. "Kwalificatieraces"
+#   deel_van                naam van het event op iracing.com, als dat hier in delen staat (Indy 500)
 #   notitie                 komt in de agenda-notitie, bijv. "tijden verwacht, nog niet bevestigd"
 #
+# Staat een event op iracing.com, dan gelden de datums van de site, ook als hier iets anders staat.
+# Wijzigt iRacing de datum, dan vervallen de tijden hieronder vanzelf. Zet bij nieuwe tijden dus ook
+# van en tot gelijk aan de site.
 # Vul de starttijden (slots / super_session) aan zodra iRacing die publiceert.
 events:
   - naam: SCCA Runoffs
@@ -130,6 +134,7 @@ events:
     notitie: "Teamevent. Starttijden nog niet gepubliceerd."
 
   - naam: INDY 500 – Fixed
+    deel_van: INDY 500
     van: 2027-05-11
     tot: 2027-05-17
     circuit: Indianapolis Motor Speedway
@@ -137,6 +142,7 @@ events:
     notitie: "Starttijden nog niet gepubliceerd."
 
   - naam: INDY 500 – Open
+    deel_van: INDY 500
     van: 2027-05-18
     tot: 2027-05-24
     circuit: Indianapolis Motor Speedway

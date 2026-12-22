@@ -13,6 +13,7 @@ import json
 import re
 import shutil
 import sys
+import unicodedata
 import urllib.request
 from dataclasses import dataclass, asdict
 from datetime import date, datetime, timedelta, timezone
@@ -420,12 +421,77 @@ def iracing_web(html: str) -> list[dict]:
 
 
 def _norm(x: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", x.lower().replace("scca", "").replace("iracing", ""))
+    x = unicodedata.normalize("NFKD", x.lower())       # ü -> u
+    return re.sub(r"[^a-z0-9]", "", x.replace("scca", "").replace("iracing", ""))
 
 
 def _ts(v) -> datetime:
     d = datetime.fromisoformat(str(v).replace("Z", "+00:00"))
     return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+def _op_datum(l: dict, van: date, tot: date) -> dict:
+    """Lokaal event op de datums van iracing.com. Zijn die gewijzigd, dan vervallen ingevulde tijden: die horen bij de oude datum."""
+    e = {**l, "van": van.isoformat(), "tot": tot.isoformat()}
+    if (e["van"], e["tot"]) == (str(l["van"]), str(l["tot"])):
+        return e
+    log(f"  · iRacing: {l['naam']} verplaatst van {l['van']} t/m {l['tot']} naar {van} t/m {tot}")
+    tijden = [k for k in ("slots", "tijden", "sessies", "super_session") if e.get(k)]
+    if tijden:
+        log(f"  ! iRacing: starttijden van {l['naam']} weggelaten, vul de nieuwe in bij data/iracing.yaml")
+        for k in (*tijden, "periode"):
+            e.pop(k, None)
+        e["notitie"] = "Datum gewijzigd door iRacing – nieuwe starttijden volgen."
+    return e
+
+
+def iracing_samen(web: list[dict], lokaal: list[dict]) -> list[dict]:
+    """iracing.com bepaalt de datums, data/iracing.yaml levert de rest (circuit, klassen, tijden).
+    Events met 'deel_van' (Indy 500 Fixed/Open) schuiven samen mee met dat ene event op de site."""
+    d = lambda x: date.fromisoformat(str(x))  # noqa: E731
+    # Kandidaten: losse events, en daarnaast de delen samen onder hun gezamenlijke naam
+    groepen: dict[tuple, list[int]] = {}
+    for i, l in enumerate(lokaal):
+        if l.get("deel_van"):
+            groepen.setdefault((l["deel_van"], d(l["van"]).year), []).append(i)
+    kand = [(l["naam"], [i]) for i, l in enumerate(lokaal)] + [(naam, ids) for (naam, _), ids in groepen.items()]
+    paren = []
+    for wi, w in enumerate(web):
+        for naam, ids in kand:
+            van = min(d(lokaal[i]["van"]) for i in ids)
+            dagen = abs((d(w["van"]) - van).days)
+            a, b = _norm(w["naam"]), _norm(naam)
+            if d(w["van"]).year != van.year and dagen > 60:      # zelfde event, ander seizoen
+                continue
+            if a == b:
+                rang = 0
+            elif a and b and (a in b or b in a):
+                rang = 1
+            elif dagen == 0:                                     # andere naam, zelfde startdatum
+                rang = 2
+            else:
+                continue
+            paren.append((rang, dagen, wi, ids))
+    # Beste koppeling eerst; elk event wordt maar één keer gebruikt
+    bij_web: dict[int, list[int]] = {}
+    gebruikt: set[int] = set()
+    for _, _, wi, ids in sorted(paren):
+        if wi not in bij_web and not gebruikt & set(ids):
+            bij_web[wi] = ids
+            gebruikt |= set(ids)
+    events = []
+    for wi, w in enumerate(web):
+        ids = bij_web.get(wi)
+        if not ids:
+            events.append(w)
+            continue
+        delen = sorted((lokaal[i] for i in ids), key=lambda l: str(l["van"]))
+        schuif = d(w["van"]) - d(delen[0]["van"])
+        for n, l in enumerate(delen):
+            tot = d(w["tot"]) if n == len(delen) - 1 else d(l["tot"]) + schuif
+            van = d(l["van"]) + schuif
+            events.append(_op_datum(l, van, max(van, tot)))
+    return events + [l for i, l in enumerate(lokaal) if i not in gebruikt]
 
 
 def src_iracing(f: Fetcher, serie: str, src: dict, years: list[int]) -> list[Session]:
@@ -438,17 +504,7 @@ def src_iracing(f: Fetcher, serie: str, src: dict, years: list[int]) -> list[Ses
         web = iracing_web(html) if html else []
         if html and not web:
             log("  ! iracing.com gelezen maar geen events herkend – pagina gewijzigd? Alleen data/iracing.yaml gebruikt")
-    # Web levert naam + datums, de YAML vult aan (en kan datums overschrijven)
-    events, gebruikt = [], set()
-    for w in web:
-        match = next((i for i, l in enumerate(lokaal) if i not in gebruikt and (
-            str(l["van"]) == w["van"] or (_norm(l["naam"]) and (_norm(l["naam"]) in _norm(w["naam"]) or _norm(w["naam"]) in _norm(l["naam"]))))), None)
-        if match is not None:
-            gebruikt.add(match)
-            events.append({**w, **lokaal[match]})
-        else:
-            events.append(w)
-    events += [l for i, l in enumerate(lokaal) if i not in gebruikt]
+    events = iracing_samen(web, lokaal)
 
     out: list[Session] = []
     for e in events:
